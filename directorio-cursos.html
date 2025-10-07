@@ -1,0 +1,1036 @@
+<!-- Código HTML completo del Directorio de Cursos mostrado por el usuario -->
+<html lang="es">
+<head>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap"
+  rel="stylesheet"
+/>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Directorio Cursos</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+<style>
+  /* ====== ESTILOS GENERALES Y GRID ====== */
+  body {
+    font-family: 'Inter', sans-serif;
+  }
+
+  /* Grid para todos los cursos */
+  .course-grid-container {
+    display: grid;
+    gap: 1.5rem; /* Gap de 24px */
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  }
+
+  /* Loader */
+  .loader {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: #ffffffcc;
+    backdrop-filter: saturate(120%) blur(2px);
+    z-index: 9999;
+  }
+  .spinner {
+    width: 28px;
+    height: 28px;
+    border: 3px solid #ddd;
+    border-top-color: #111;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* Modal */
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: #00000066;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9998;
+  }
+  .modal-content {
+    background: #fff;
+    max-width: 720px;
+    width: 92%;
+    max-height: 80vh; 
+    overflow-y: auto;
+    border-radius: 14px;
+    position: relative;
+    padding: 24px;
+  }
+  .modal-image {
+    width: 100%;
+    height: 260px;
+    object-fit: cover;
+    border-radius: 10px;
+  }
+  .modal-title {
+    margin: 16px 0 8px;
+  }
+  .modal-category {
+    color: #666;
+    margin: 0 0 12px;
+  }
+  .modal p {
+    margin-top: 2px;
+    line-height: 1.4;
+  }
+  .modal .close {
+    position: absolute;
+    right: 10px;
+    top: 8px;
+    border: none;
+    background: #000;
+    color: white;
+    font-size: 28px;
+    cursor: pointer;
+    line-height: 1;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .share-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+  
+  /* ESTILO CORREGIDO PARA LOS BOTONES DE COMPARTIR */
+  .share-buttons a, .share-buttons button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px; /* Tamaño fijo */
+      height: 44px; /* Tamaño fijo */
+      border-radius: 50%;
+      color: white;
+      font-size: 20px;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .share-buttons a:hover, .share-buttons button:hover {
+      transform: translateY(-2px) scale(1.05);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  }
+  
+  .share-buttons .whatsapp { background-color: #25D366; }
+  .share-buttons .instagram { background-color: #C13584; }
+  .share-buttons .linkedin { background-color: #0077B5; }
+  .share-buttons .email { background-color: #EA4335; }
+  .share-buttons .copy-link { background-color: #000; }
+  /* FIN ESTILO CORREGIDO */
+  
+  .modal-navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    transform: translateY(-50%);
+    padding: 0 10px;
+  }
+  .modal-navigation button {
+    background: #000;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    transition: background-color 0.2s ease, opacity 0.2s ease;
+  }
+  .modal-navigation button:hover:not(:disabled) {
+    background-color: #333;
+  }
+  .modal-navigation button:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+  }
+
+  /* Tarjetas de curso */
+  .business-card {
+    cursor: pointer;
+    overflow: hidden;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    background: white;
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  .business-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 15px rgba(0,0,0,0.15);
+  }
+  .business-card img {
+    width: 100%;
+    height: 140px; /* Altura de imagen fija */
+    object-fit: cover;
+  }
+  .card-content {
+    padding: 16px;
+    flex-grow: 1;
+  }
+
+  /* No results */
+  .no-results-container {
+    display: flex;
+    justify-content: center;
+  }
+  .no-results {
+    padding: 24px;
+    border: 1px dashed #ccc;
+    border-radius: 12px;
+    background: #fafafa;
+    text-align: center;
+    width: 100%;
+  }
+
+  .hidden {
+    display: none;
+  }
+</style>
+</head>
+<body class="bg-gray-800 p-4">
+
+<!-- Barra de búsqueda y filtros -->
+<div class="search-bar grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 bg-gray-50 p-6 rounded-lg shadow-sm">
+  <!-- Categoría -->
+  <div class="flex flex-col">
+    <label for="category-select" class="mb-2 text-base font-medium text-gray-700">Categoría Curso:</label>
+    <select id="category-select" class="border border-gray-300 rounded-md p-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none w-full">
+      <option value="Todos">Todas las categorías</option>
+    </select>
+  </div>
+  <!-- Rama -->
+  <div class="flex flex-col">
+    <label for="category-select" class="mb-2 text-base font-medium text-gray-700">Ramas de Conocimiento:</label>
+    <select id="rama" class="border border-gray-300 rounded-md p-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none w-full">
+      <option value="Todos">Todas las Ramas</option>
+    </select>
+  </div>
+
+  <!-- Búsqueda por Título -->
+  <div class="flex flex-col">
+    <label for="search-input" class="mb-2 text-base font-medium text-gray-700">Buscar Título:</label>
+    <input type="text" id="search-input" placeholder="Buscar cursos..." class="border border-gray-300 rounded-md p-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none w-full">
+  </div>
+
+  <!-- Fecha de Inicio -->
+  <div class="flex flex-col">
+    <label for="start-date" class="mb-2 text-base font-medium text-gray-700">Fecha de Inicio:</label>
+    <input type="date" id="start-date" class="border border-gray-300 rounded-md p-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none w-full">
+  </div>
+
+  <!-- Botón de búsqueda (visible solo en móviles) -->
+  <div class="sm:hidden col-span-1 mt-2">
+    <button id="search-button" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-4 rounded-md">
+      Buscar
+    </button>
+  </div>
+</div>
+<!-- Nuevo botón para alternar las versiones -->
+<div class="flex justify-center mt-6">
+  <button id="toggle-version-btn" class="bg-gray-200 hover:bg-gray-300 text-gray-800 py-2 px-6 rounded-lg font-medium">
+    Alternar modo de iconos directos
+  </button>
+</div>
+
+<!-- Loader global -->
+<div id="loader" class="loader" style="display:none;">
+  <div class="spinner"></div>
+  <p>Cargando cursos...</p>
+</div>
+
+<!-- Contenedor para la sección de cursos única -->
+<div id="contenedor-cursos" class="space-y-12 px-4 md:px-8 py-8"></div>
+
+<!-- Modal para detalles del curso -->
+<div id="businessModal" class="modal">
+  <div class="modal-content">
+    <button class="close" aria-label="Cerrar">×</button>
+    <div id="modalContent"></div>
+    <!-- Los botones de navegación están aquí -->
+    <div class="modal-navigation">
+      <button id="prev-course-btn" aria-label="Curso anterior">‹</button>
+      <button id="next-course-btn" aria-label="Curso siguiente">›</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_URL = 'https://raw.githubusercontent.com/microcredencialesUC/json/refs/heads/main/json-2-ramas.json';
+ // const API_URL = 'https://raw.githubusercontent.com/microcredencialesUC/json/238cfbf2d5334605f9025d7d3de1cf5cf4d0b828/MicroCreds.json';
+
+const ORIGINAL_TITLE = 'Directorio Cursos';
+let allCursos = []; 
+let currentFilteredCourses = []; 
+let currentPage = { 'general': 1 }; 
+const ITEMS_PER_PAGE = 8;
+let currentVersion = 'version_A'; 
+
+// Muestra el loader de carga
+function showLoader() { document.getElementById('loader').style.display = 'flex'; }
+// Oculta el loader de carga
+function hideLoader() { document.getElementById('loader').style.display = 'none'; }
+
+/**
+ * Normaliza un texto para usarlo en URLs, reemplazando espacios con guiones
+ * y eliminando acentos.
+ * @param {string} text El texto a normalizar.
+ * @return {string} El texto normalizado.
+ */
+function normalizeText(text) {
+  return (text || '')
+    .toString()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, '-');
+}
+
+/**
+ * Devuelve la descripción completa de la modalidad de un curso.
+ * @param {string} tipologia El código de la modalidad (H, V, P, etc.).
+ * @return {string} La descripción de la modalidad.
+ */
+function getModalidadDescripcion(tipologia) {
+  const tipo = (tipologia || '').toUpperCase();
+  switch (tipo) {
+    case 'H':
+      return 'Híbrido';
+    case 'N':
+      return 'Híbrido Asíncrono';
+    case 'I':
+      return 'Híbrido Sincrono';
+    case 'P':
+      return 'Presencial';
+    case 'S':
+      return 'Semipresencial';
+    case 'V':
+      return 'Virtual';
+    case 'A':
+      return 'Virtual Asíncrono';
+    case 'W':
+      return 'Virtual Sincrono';
+    default:
+      return 'No especificado';
+  }
+}
+
+/**
+ * Parsea la cadena de categorías del JSON en un array de strings.
+ * @param {string|string[]} cat La categoría del curso.
+ * @return {string[]} Un array de categorías.
+ */
+function parseCategory(cat) {
+  if (Array.isArray(cat)) return cat.filter(Boolean);
+  if (typeof cat === 'string') return cat.split(',').map(s => s.trim()).filter(Boolean);
+  return [];
+}
+
+/**
+ * Formatea una fecha en formato dd/mm/aaaa.
+ * @param {string} dateValue La fecha en formato de cadena.
+ * @return {string} La fecha formateada.
+ */
+function formatDate(dateValue) {
+  if (!dateValue) return '';
+  const date = new Date(dateValue);
+  if (isNaN(date.getTime())) return dateValue;
+  return date.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
+/**
+ * Abre el modal con los detalles de un curso y actualiza la URL.
+ * @param {object} curso El objeto del curso.
+ */
+function openCourseModalWithUrl(curso) {
+    const urlParams = new URLSearchParams(window.location.search);
+    // Usamos el nombre normalizado en la URL
+    urlParams.set('curso', normalizeText(curso.Nombre));
+    window.history.pushState({}, '', `?${urlParams.toString()}`);
+    // Llamada a showModal
+    showModal(curso);
+}
+
+/**
+ * Selecciona una categoría y aplica el filtro.
+ * @param {string} normalizedCategory La categoría normalizada.
+ */
+function selectCategoryAndFilter(normalizedCategory) {
+    document.getElementById('businessModal').style.display = 'none';
+    const categorySelect = document.getElementById('category-select');
+    // Encontrar la opción que coincide con la categoría normalizada
+    const optionToSelect = Array.from(categorySelect.options).find(option => normalizeText(option.value) === normalizedCategory);
+    if (optionToSelect) {
+        categorySelect.value = optionToSelect.value;
+    } else {
+        categorySelect.value = 'Todos'; // Si no se encuentra, selecciona 'Todas'
+    }
+    
+    // Resetear paginación al aplicar un nuevo filtro
+    currentPage = { 'general': 1 }; 
+    applySearchFilters();
+}
+
+/**
+ * Muestra el modal con los detalles de un curso y enlaza los eventos de navegación.
+ * @param {object} curso El objeto del curso.
+ */
+function showModal(curso) {
+  const modal = document.getElementById('businessModal');
+  const modalContent = document.getElementById('modalContent');
+  
+  // Establecer el título del documento al nombre del curso
+  document.title = `${curso.Nombre} | ${ORIGINAL_TITLE}`;
+
+  const courseUrl = `${window.location.origin}${window.location.pathname}?curso=${normalizeText(curso.Nombre)}`;
+  const shareText = `¡Echa un vistazo a este curso: ${curso.Nombre}!`;
+
+  // Contenido dinámico del modal según la versión
+  let shareButtonsHtml;
+  if (currentVersion === 'version_A') {
+      // Versión con botón para mostrar iconos
+      shareButtonsHtml = `
+      <button id="show-share-buttons" class="w-full text-center block bg-[#00A388] hover:bg-[#008C78] text-white py-3 px-6 rounded-lg font-medium transition-colors duration-200 ease-in-out text-base">
+        Compartir <i class="fas fa-share-alt ml-2"></i>
+      </button>
+      <div id="share-icons-group" class="share-buttons hidden">
+        <a href="https://api.whatsapp.com/send?text=${encodeURIComponent(shareText + ' ' + courseUrl)}" target="_blank" aria-label="Compartir en WhatsApp" class="whatsapp">
+          <i class="fab fa-whatsapp"></i>
+        </a>
+        <a href="https://www.instagram.com/" target="_blank" aria-label="Compartir en Instagram" class="instagram">
+          <i class="fab fa-instagram"></i>
+        </a>
+        <a href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(courseUrl)}" target="_blank" aria-label="Compartir en LinkedIn" class="linkedin">
+          <i class="fab fa-linkedin-in"></i>
+        </a>
+        <a href="mailto:?subject=${encodeURIComponent(curso.Nombre)}&body=${encodeURIComponent(shareText + ' ' + courseUrl)}" aria-label="Compartir por Email" class="email">
+          <i class="fas fa-envelope"></i>
+        </a>
+        <button onclick="copyToClipboard('${courseUrl}')" aria-label="Copiar enlace" class="copy-link">
+          <i class="fas fa-link"></i>
+        </button>
+      </div>
+      `;
+  } else {
+      // Versión con iconos directos
+      shareButtonsHtml = `
+      <div id="share-icons-group" class="share-buttons">
+        <a href="https://api.whatsapp.com/send?text=${encodeURIComponent(shareText + ' ' + courseUrl)}" target="_blank" aria-label="Compartir en WhatsApp" class="whatsapp">
+          <i class="fab fa-whatsapp"></i>
+        </a>
+        <a href="https://www.instagram.com/" target="_blank" aria-label="Compartir en Instagram" class="instagram">
+          <i class="fab fa-instagram"></i>
+        </a>
+        <a href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(courseUrl)}" target="_blank" aria-label="Compartir en LinkedIn" class="linkedin">
+          <i class="fab fa-linkedin-in"></i>
+        </a>
+        <a href="mailto:?subject=${encodeURIComponent(curso.Nombre)}&body=${encodeURIComponent(shareText + ' ' + courseUrl)}" aria-label="Compartir por Email" class="email">
+          <i class="fas fa-envelope"></i>
+        </a>
+        <button onclick="copyToClipboard('${courseUrl}')" aria-label="Copiar enlace" class="copy-link">
+          <i class="fas fa-link"></i>
+        </button>
+      </div>
+      `;
+  }
+
+  const categoryLinks = parseCategory(curso.Categoria).map(cat =>
+    `<a href="javascript:void(0);" onclick="selectCategoryAndFilter('${normalizeText(cat)}')" class="text-indigo-600 hover:underline">${cat}</a>`
+  ).join(', ');
+
+  modalContent.innerHTML = `
+    ${curso.ImagenURL ? `<img src="${curso.ImagenURL}" onerror="this.onerror=null;this.src='https://placehold.co/400x200/cccccc/333333?text=Imagen+no+disponible';" alt="${curso.Nombre}" class="modal-image" loading="lazy">` : ''}
+    <h2 class="modal-title text-2xl font-bold">${curso.Nombre}</h2>
+    <p class="modal-category text-base">Categoría: ${categoryLinks}</p>
+    <p class="text-base mb-6">${curso.DescripcionCompleta || curso.Descripcion || ''}</p>
+
+    <!-- Detalles con Iconos en el Modal (SECCIÓN COMPLETA DE DETALLES) -->
+    <div class="border-t border-b py-4 mb-4">
+        <h3 class="text-xl font-semibold mb-3 text-gray-800">Datos del Curso</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-base">
+            
+            <!-- Modalidad -->
+            <div class="flex items-center">
+                <i class="fas fa-laptop-code mr-3 w-5 text-center text-[#00A388]"></i>
+                <span class="font-medium text-gray-700">Modalidad:</span>
+                <span class="ml-2 font-normal">${getModalidadDescripcion(curso.Modalidad)}</span>
+            </div>
+            
+            <!-- Créditos (SOLO EN MODAL) -->
+            <div class="flex items-center">
+                <i class="fas fa-graduation-cap mr-3 w-5 text-center text-[#00A388]"></i>
+                <span class="font-medium text-gray-700">Créditos:</span>
+                <span class="ml-2 font-normal">${curso.Creditos || 'N/A'}</span>
+            </div>
+            
+            <!-- Fecha Inicio -->
+            <div class="flex items-center">
+                <i class="fas fa-calendar-alt mr-3 w-5 text-center text-[#00A388]"></i>
+                <span class="font-medium text-gray-700">Inicio:</span>
+                <span class="ml-2 font-normal">${formatDate(curso.FechaInicio)}</span>
+            </div>
+
+            <!-- Fecha Fin (SOLO EN MODAL) -->
+            <div class="flex items-center">
+                <i class="fas fa-calendar-check mr-3 w-5 text-center text-[#00A388]"></i>
+                <span class="font-medium text-gray-700">Fin:</span>
+                <span class="ml-2 font-normal">${formatDate(curso.FechaFin)}</span>
+            </div>
+
+            <!-- Precio -->
+            <div class="flex items-center">
+                <i class="fas fa-euro-sign mr-3 w-5 text-center text-[#00A388]"></i>
+                <span class="font-medium text-gray-700">Precio:</span>
+                <span class="ml-2 text-green-700 font-semibold">${curso.Precio ? `${curso.Precio} euros` : 'N/A'}</span>
+            </div>
+            
+            <!-- Director (SOLO EN MODAL) -->
+            <div class="flex items-center">
+                <i class="fas fa-user-tie mr-3 w-5 text-center text-[#00A388]"></i>
+                <span class="font-medium text-gray-700">Director/a:</span>
+                <span class="ml-2 font-normal">${curso.Director || 'N/A'}</span>
+            </div>
+
+        </div>
+    </div>
+    <!-- Fin Detalles con Iconos -->
+
+    <!-- HTML para los botones de acción -->
+    <div class="mt-4 space-y-3">
+      <a href="https://web.unican.es/admision/acceso-a-titulos-propios/preinscripcion" target="_blank" id="inscribirse-link" class="w-full text-center block bg-[#00A388] hover:bg-[#008C78] text-white py-3 px-6 rounded-lg font-medium transition-colors duration-200 ease-in-out text-base">
+          Inscribirse
+      </a>
+      <a href="https://web.unican.es/estudios/estudios-propios" target="_blank" id="more-info-link" class="w-full text-center block bg-[#00A388] hover:bg-[#008C78] text-white py-3 px-6 rounded-lg font-medium transition-colors duration-200 ease-in-out text-base">
+          Más información
+      </a>
+      ${shareButtonsHtml}
+    </div>
+  `;
+  
+  // Re-adjuntar listeners de UI 
+  if (currentVersion === 'version_A') {
+    const showShareBtn = document.getElementById('show-share-buttons');
+    if(showShareBtn) {
+        showShareBtn.addEventListener('click', () => {
+            document.getElementById('share-icons-group').classList.toggle('hidden');
+            if (window.umami) {
+                window.umami.track('click-compartir', {
+                    'curso-nombre': curso.Nombre,
+                    'curso-categoria': parseCategory(curso.Categoria).join(', ')
+                });
+            }
+        });
+    }
+  }
+
+  // Tracking para enlaces
+  const moreInfoLink = document.getElementById('more-info-link');
+  if (moreInfoLink) {
+      moreInfoLink.addEventListener('click', () => {
+        if (window.umami) {
+            window.umami.track('click-mas-informacion', {
+                'curso-nombre': curso.Nombre,
+                'curso-categoria': parseCategory(curso.Categoria).join(', ')
+            });
+        }
+      });
+  }
+
+  const inscribirseLink = document.getElementById('inscribirse-link');
+  if (inscribirseLink) {
+      inscribirseLink.addEventListener('click', () => {
+        if (window.umami) {
+            window.umami.track('click-inscribirse', {
+                'curso-nombre': curso.Nombre,
+                'curso-categoria': parseCategory(curso.Categoria).join(', ')
+            });
+        }
+      });
+  }
+
+  // --- LÓGICA DE NAVEGACIÓN Y ENLACE DE EVENTOS ---
+  const allCurrentCourses = currentFilteredCourses;
+  const currentSlug = normalizeText(curso.Nombre);
+  const currentIndex = allCurrentCourses.findIndex(c => normalizeText(c.Nombre) === currentSlug);
+
+  const prevBtn = document.getElementById('prev-course-btn');
+  const nextBtn = document.getElementById('next-course-btn');
+  
+  const canNavigate = allCurrentCourses.length > 1;
+  
+  // Configurar estado visual y de funcionalidad de los botones
+  // Los botones se deshabilitan si solo hay 0 o 1 curso en la lista filtrada
+  prevBtn.disabled = !canNavigate;
+  nextBtn.disabled = !canNavigate;
+
+  if (canNavigate) {
+      // Re-enlazar onclick para ir al curso anterior (cíclico)
+      prevBtn.onclick = () => {
+        const prevIndex = (currentIndex - 1 + allCurrentCourses.length) % allCurrentCourses.length;
+        openCourseModalWithUrl(allCurrentCourses[prevIndex]);
+      };
+
+      // Re-enlazar onclick para ir al curso siguiente (cíclico)
+      nextBtn.onclick = () => {
+        const nextIndex = (currentIndex + 1) % allCurrentCourses.length;
+        openCourseModalWithUrl(allCurrentCourses[nextIndex]);
+      };
+  } else {
+      prevBtn.onclick = null;
+      nextBtn.onclick = null;
+  }
+  // --- FIN LÓGICA DE NAVEGACIÓN ---
+
+  modal.style.display = 'flex';
+}
+
+/**
+ * Cierra el modal y limpia la URL.
+ */
+function closeModal() {
+  document.getElementById('businessModal').style.display = 'none';
+  window.history.pushState({}, '', window.location.pathname);
+  document.title = ORIGINAL_TITLE; // Restaurar el título original
+}
+
+/**
+ * Función para copiar texto al portapapeles.
+ * @param {string} text El texto a copiar.
+ */
+function copyToClipboard(text) {
+    const tempInput = document.createElement('input');
+    tempInput.value = text;
+    document.body.appendChild(tempInput);
+    tempInput.select();
+    tempInput.setSelectionRange(0, 99999); 
+    try {
+        document.execCommand('copy');
+        // Simple visual feedback (avoiding alert)
+        const copyBtn = document.querySelector('.copy-link');
+        if (copyBtn) {
+            const originalIcon = copyBtn.innerHTML;
+            copyBtn.innerHTML = '<i class="fas fa-check"></i>';
+            setTimeout(() => {
+                copyBtn.innerHTML = originalIcon;
+            }, 1500);
+        }
+    } catch (err) {
+        console.error('Error al copiar:', err);
+    }
+    document.body.removeChild(tempInput);
+}
+
+/**
+ * Alterna entre las versiones de botones del modal (Compartir vs Iconos Directos).
+ */
+function toggleVersion() {
+    currentVersion = currentVersion === 'version_A' ? 'version_B' : 'version_A';
+    document.getElementById('toggle-version-btn').textContent = 
+        currentVersion === 'version_A' ? 'Alternar modo de iconos directos' : 'Alternar modo de botón "Compartir"';
+    
+    // Si el modal está abierto, actualiza su contenido
+    const modal = document.getElementById('businessModal');
+    if (modal.style.display === 'flex') {
+        const modalTitleElement = modal.querySelector('.modal-title');
+        if (modalTitleElement) {
+            const currentCourseName = modalTitleElement.textContent;
+            const currentCourse = allCursos.find(c => c.Nombre === currentCourseName);
+            if (currentCourse) {
+                showModal(currentCourse);
+            }
+        }
+    }
+    
+    // Umami tracking
+    if (window.umami) {
+        window.umami.track('toggle-version', {
+            'new-version': currentVersion
+        });
+    }
+}
+
+/**
+ * Renderiza los cursos en el contenedor principal, en una única sección.
+ * @param {object[]} cursosArray El array de cursos filtrados.
+ */
+function renderCursos(cursosArray) {
+  const contenedor = document.getElementById('contenedor-cursos');
+  contenedor.innerHTML = '';
+  
+  if (cursosArray.length === 0) {
+    contenedor.innerHTML = `
+      <div class="no-results-container">
+        <div class="no-results">
+          <p class="text-xl font-semibold text-gray-700 mb-2">
+            <i class="fas fa-search-minus mr-2"></i> No se encontraron cursos.
+          </p>
+          <p class="text-gray-500">Intenta ajustar tus filtros de búsqueda o categoría.</p>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const key = 'general';
+  
+  // Ordenar por Fecha de Inicio
+  cursosArray.sort((a, b) => new Date(a.FechaInicio) - new Date(b.FechaInicio));
+  
+  const uniqueData = cursosArray; 
+  
+  // Paginación
+  const totalPages = Math.ceil(uniqueData.length / ITEMS_PER_PAGE);
+  const start = (currentPage[key] - 1) * ITEMS_PER_PAGE;
+  const end = start + ITEMS_PER_PAGE;
+  const paginatedData = uniqueData.slice(start, end);
+
+  const sectionElement = document.createElement('div');
+  sectionElement.id = `section-${key}`;
+  sectionElement.className = 'section-container';
+
+  // Título de la sección
+  const title = `Listado de Cursos Encontrados (${uniqueData.length} resultados)`;
+  
+  sectionElement.innerHTML = `
+    <h2 class="text-3xl font-extrabold text-white mb-6 border-b border-gray-700 pb-2">${title}</h2>
+    <div class="course-grid-container" id="grid-${key}"></div>
+  `;
+  contenedor.appendChild(sectionElement);
+
+  const grid = document.getElementById(`grid-${key}`);
+  paginatedData.forEach(curso => {
+    const card = createCourseCard(curso);
+    // Almacenar el objeto curso en el elemento del DOM para fácil acceso
+    card.courseData = curso; 
+    card.onclick = () => openCourseModalWithUrl(curso);
+    grid.appendChild(card);
+  });
+
+  // Controles de paginación
+  if (totalPages > 1) {
+    const paginationHtml = createPaginationControls(key, totalPages);
+    const paginationContainer = document.createElement('div');
+    paginationContainer.className = 'flex justify-center mt-6 space-x-2';
+    paginationContainer.innerHTML = paginationHtml;
+    sectionElement.appendChild(paginationContainer);
+  }
+}
+
+/**
+ * Crea una tarjeta de curso HTML.
+ * @param {object} curso El objeto del curso.
+ * @return {HTMLElement} El elemento de la tarjeta.
+ */
+function createCourseCard(curso) {
+  const card = document.createElement('div');
+  card.className = 'business-card shadow-lg hover:shadow-xl';
+  
+  // URL de la imagen (con fallback local)
+  const imageUrl = curso.ImagenURL || 'https://placehold.co/400x140/00A388/ffffff?text=Cargando+imagen';
+  const priceText = curso.Precio ? `${curso.Precio} €` : 'Consultar';
+
+  card.innerHTML = `
+    <img src="${imageUrl}" 
+         alt="Imagen del curso ${curso.Nombre}" 
+         onerror="this.onerror=null;this.src='https://placehold.co/400x140/555555/ffffff?text=No+Disponible';" 
+         loading="lazy">
+    <div class="card-content">
+      <h3 class="text-lg font-bold text-gray-900 mb-1">${curso.Nombre}</h3>
+      <p class="text-xs text-gray-500 mb-3">${parseCategory(curso.Categoria).join(', ')}</p>
+      
+      <!-- Cuadrícula de iconos y datos (SOLO CAMPOS PRINCIPALES) -->
+      <div class="grid grid-cols-2 gap-y-2 text-sm text-gray-700 mt-4">
+        
+        <!-- Fecha de Inicio (COLUMNA 1, FILA 1) -->
+        <div class="flex items-center">
+            <i class="fas fa-calendar-alt mr-2 text-[#00A388]"></i> 
+            <span class="truncate" title="Fecha de inicio">${formatDate(curso.FechaInicio)}</span>
+        </div>
+        
+        <!-- Modalidad (COLUMNA 2, FILA 1) -->
+        <div class="flex items-center">
+            <i class="fas fa-laptop-code mr-2 text-[#00A388]"></i> 
+            <span class="truncate" title="Modalidad">${getModalidadDescripcion(curso.Modalidad)}</span>
+        </div>
+        
+        <!-- Precio (COLUMNA 1, FILA 2 - Ocupa ambas columnas en móvil si fuera necesario, pero mantenemos grid) -->
+        <div class="flex items-center font-semibold col-span-2">
+            <i class="fas fa-euro-sign mr-2 text-[#00A388]"></i> 
+            <span class="truncate" title="Precio">${priceText}</span>
+        </div>
+        
+      </div>
+      <!-- Fin Cuadrícula -->
+
+    </div>
+  `;
+  return card;
+}
+
+/**
+ * Crea los controles de paginación.
+ * @param {string} sectionKey La clave de la sección ('general').
+ * @param {number} totalPages El número total de páginas.
+ * @return {string} El HTML de los controles de paginación.
+ */
+function createPaginationControls(sectionKey, totalPages) {
+    let html = '';
+    const startPage = Math.max(1, currentPage[sectionKey] - 2);
+    const endPage = Math.min(totalPages, currentPage[sectionKey] + 2);
+
+    // Botón Anterior
+    html += `<button onclick="goToPage('${sectionKey}', ${currentPage[sectionKey] - 1})" 
+                    class="px-4 py-2 text-sm font-medium rounded-full transition-colors ${currentPage[sectionKey] === 1 ? 'bg-gray-300 text-gray-500 cursor-not-allowed' : 'bg-white text-indigo-600 hover:bg-gray-100'}" 
+                    ${currentPage[sectionKey] === 1 ? 'disabled' : ''}>
+                <i class="fas fa-arrow-left"></i> Anterior
+            </button>`;
+    
+    // Botones de página
+    for (let i = startPage; i <= endPage; i++) {
+        html += `<button onclick="goToPage('${sectionKey}', ${i})" 
+                        class="w-10 h-10 flex items-center justify-center text-sm font-medium rounded-full transition-colors ${i === currentPage[sectionKey] ? 'bg-indigo-600 text-white shadow-lg' : 'bg-white text-gray-700 hover:bg-gray-100'}" 
+                        title="Ir a página ${i}">
+                    ${i}
+                </button>`;
+    }
+    
+    // Botón Siguiente
+    html += `<button onclick="goToPage('${sectionKey}', ${currentPage[sectionKey] + 1})" 
+                    class="px-4 py-2 text-sm font-medium rounded-full transition-colors ${currentPage[sectionKey] === totalPages ? 'bg-gray-300 text-gray-500 cursor-not-allowed' : 'bg-white text-indigo-600 hover:bg-gray-100'}" 
+                    ${currentPage[sectionKey] === totalPages ? 'disabled' : ''}>
+                Siguiente <i class="fas fa-arrow-right"></i>
+            </button>`;
+
+    return html;
+}
+
+/**
+ * Navega a una página específica y re-renderiza los cursos filtrados.
+ * @param {string} sectionKey La clave de la sección.
+ * @param {number} pageNumber El número de página.
+ */
+function goToPage(sectionKey, pageNumber) {
+    const key = 'general'; // La única clave que gestionamos
+
+    // 1. Obtener la lista filtrada de forma temporal para calcular límites.
+    const tempFiltered = allCursos.filter(curso => filterCourse(curso, 
+        document.getElementById('search-input').value.toLowerCase(), 
+        document.getElementById('category-select').value, 
+        document.getElementById('rama').value, 
+        document.getElementById('start-date').value
+    ));
+    
+    // 2. Clasificar la sección para obtener su tamaño (solo la lista general).
+    const sectionData = tempFiltered; 
+    
+    const totalItems = sectionData.length;
+    const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE);
+
+    // 3. Validar y actualizar el número de página.
+    if (pageNumber < 1) pageNumber = 1;
+    if (pageNumber > totalPages && totalPages > 0) pageNumber = totalPages;
+    if (totalPages === 0) pageNumber = 1;
+
+    currentPage[key] = pageNumber;
+    
+    // 4. Aplicar filtros (que ahora solo se encargará de renderizar con el nuevo currentPage).
+    applySearchFilters(); 
+    
+    // 5. Scroll hasta la parte superior de la sección
+    document.getElementById(`section-${key}`)?.scrollIntoView({ behavior: 'smooth' });
+}
+
+/**
+ * Función que aplica todos los filtros a la lista de cursos.
+ */
+function applySearchFilters() {
+  const searchInput = document.getElementById('search-input').value.toLowerCase();
+  const category = document.getElementById('category-select').value;
+  const rama = document.getElementById('rama').value;
+  const startDate = document.getElementById('start-date').value;
+
+  const filteredCursos = allCursos.filter(curso => filterCourse(curso, searchInput, category, rama, startDate));
+
+  // CRUCIAL para la navegación del modal: Actualiza la lista global de cursos filtrados.
+  currentFilteredCourses = filteredCursos;
+  
+  // Renderizar los cursos filtrados
+  renderCursos(filteredCursos);
+  
+  // Umami tracking
+  if (window.umami) {
+    window.umami.track('search-filter', {
+      'query': searchInput,
+      'category': category,
+      'rama': rama,
+      'start-date': startDate
+    });
+  }
+}
+
+/**
+ * Función de filtrado individual de cursos.
+ * @param {object} curso El objeto del curso.
+ * @param {string} searchInput El texto de búsqueda.
+ * @param {string} category La categoría seleccionada.
+ * @param {string} rama La rama seleccionada.
+ * @param {string} startDate La fecha de inicio seleccionada.
+ * @return {boolean} Si el curso debe ser incluido.
+ */
+function filterCourse(curso, searchInput, category, rama, startDate) {
+    let matches = true;
+    
+    // 1. Filtro por Título/Descripción
+    if (searchInput) {
+        const titleMatch = (curso.Nombre || '').toLowerCase().includes(searchInput);
+        const descMatch = (curso.Descripcion || '').toLowerCase().includes(searchInput);
+        matches = matches && (titleMatch || descMatch);
+    }
+
+    // 2. Filtro por Categoría
+    if (category !== 'Todos') {
+        const normalizedCategory = normalizeText(category);
+        const courseCategories = parseCategory(curso.Categoria).map(normalizeText);
+        // Debe coincidir AL MENOS con una de las categorías del curso
+        matches = matches && courseCategories.some(cat => cat === normalizedCategory);
+    }
+    
+  // 3. Filtro por Rama
+if (rama !== 'Todos') {
+    const normalizedRama = normalizeText(rama);
+    // Considerar tanto 'Rama' como 'Rama 2' del JSON
+    const courseRama1 = normalizeText(curso.Rama || '');
+    const courseRama2 = normalizeText(curso['Rama 2'] || '');
+    matches = matches && (courseRama1 === normalizedRama || courseRama2 === normalizedRama);
+}
+
+
+    // 4. Filtro por Fecha de Inicio (mayor o igual a la seleccionada)
+    if (startDate) {
+        const courseStartDate = curso.FechaInicio ? new Date(curso.FechaInicio) : null;
+        const filterDate = new Date(startDate);
+        
+        if (courseStartDate) {
+            // Comparar solo la parte de la fecha (ignorar la hora)
+            courseStartDate.setHours(0, 0, 0, 0);
+            filterDate.setHours(0, 0, 0, 0);
+            matches = matches && (courseStartDate >= filterDate);
+        } else {
+            matches = false; // Excluir si la fecha de inicio del curso no está definida
+        }
+    }
+
+    return matches;
+}
+
+
+/**
+ * Inicializa la aplicación: carga datos, rellena selectores y aplica filtros.
+ */
+async function initializeApp() {
+  showLoader();
+  try {
+    const response = await fetch(API_URL);
+    if (!response.ok) {
+      throw new Error(`Error al cargar los datos: ${response.statusText}`);
+    }
+    allCursos = await response.json();
+    
+    // Procesar datos para obtener categorías y ramas únicas
+    const categories = new Set();
+    const ramas = new Set();
+    
+    allCursos.forEach(curso => {
+      parseCategory(curso.Categoria).forEach(cat => categories.add(cat));
+      if (curso.Rama) ramas.add(curso.Rama);
+    });
+
+    // Rellenar selectores
+    const categorySelect = document.getElementById('category-select');
+    categories.forEach(cat => {
+      const option = document.createElement('option');
+      option.value = cat;
+      option.textContent = cat;
+      categorySelect.appendChild(option);
+    });
+    
+    const ramaSelect = document.getElementById('rama');
+    ramas.forEach(rama => {
+      const option = document.createElement('option');
+      option.value = rama;
+      option.textContent = rama;
+      ramaSelect.appendChild(option);
+    });
+    
+    // Comprobar si hay un curso en la URL para abrir el modal
+    const urlParams = new URLSearchParams(window.location.search);
+    const cursoSlug = urlParams.get('curso');
+
+    // Aplicar filtros iniciales (necesario para popular currentFilteredCourses)
+    applySearchFilters();
+    
+    if (cursoSlug) {
+        // Buscar el curso usando el slug de la URL
+        const foundCourse = allCursos.find(curso => normalizeText(curso.Nombre) === cursoSlug);
+        if (foundCourse) {
+            // No usamos openCourseModalWithUrl para evitar un pushState innecesario
+            showModal(foundCourse); 
+        }
+    }
+
+
+  } catch (error) {
+    console.error('Error durante la inicialización:', error);
+    document.getElementById('contenedor-cursos').innerHTML = '<p class="text-xl text-red-400 text-center mt-8">Error al cargar los cursos. Por favor, inténtalo de nuevo más tarde.</p>';
+  } finally {
+    hideLoader();
+  }
+
+  // FIX PAGINATION: Los listeners de filtro ahora usan 'resetAndFilter' para asegurar que la paginación vuelva a la página 1.
+  const resetAndFilter = () => {
+    // Solo reseteamos la única clave 'general'
+    currentPage = { 'general': 1 };
+    applySearchFilters();
+  };
+
+  document.getElementById('category-select').addEventListener('change', resetAndFilter);
+  document.getElementById('rama').addEventListener('change', resetAndFilter);
+  // Usar 'input' para búsqueda en tiempo real
+  document.getElementById('search-input').addEventListener('input', resetAndFilter);
+  document.getElementById('start-date').addEventListener('change', resetAndFilter);
+  document.getElementById('search-button').addEventListener('click', resetAndFilter);
+
+  document.getElementById('toggle-version-btn').addEventListener('click', toggleVersion);
+  document.querySelector('.modal .close').addEventListener('click', closeModal);
+}
+
+// Iniciar la aplicación cuando el DOM esté completamente cargado
+document.addEventListener('DOMContentLoaded', initializeApp);
+
+</script>
+</body>
+</html>
